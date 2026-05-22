@@ -16,7 +16,12 @@ interface PriceCardProps {
   price: CryptoPrice;
 }
 
-export function PriceCard({ price }: PriceCardProps) {
+/**
+ * Optimized PriceCard component using React.memo to prevent unnecessary re-renders.
+ * Crucial for lists with frequent WebSocket updates (like live prices).
+ * DisplayName is set to satisfy 'expo lint' and improve developer tool visibility.
+ */
+export const PriceCard = React.memo(({ price }: PriceCardProps) => {
   const router = useRouter();
   const change = parseFloat(price.changePercent24Hr || '0');
   const isPositive = change >= 0;
@@ -82,7 +87,9 @@ export function PriceCard({ price }: PriceCardProps) {
       </View>
     </Pressable>
   );
-}
+});
+
+PriceCard.displayName = 'PriceCard';
 
 const styles = StyleSheet.create({
   wrapper: { marginBottom: 1 },
