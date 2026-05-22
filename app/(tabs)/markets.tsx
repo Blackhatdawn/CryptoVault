@@ -1,8 +1,9 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, FlatList, TextInput,
-  Pressable, type ListRenderItem,
+  View, Text, StyleSheet, TextInput,
+  Pressable,
 } from 'react-native';
+import { FlashList, type ListRenderItem } from '@shopify/flash-list';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -168,11 +169,15 @@ export default function MarketsScreen() {
             <SkeletonLoader variant="price" count={8} />
           </View>
         ) : (
-          <FlatList
+          /* FlashList is used for high-performance rendering of the market list,
+             offering better memory management and smoother scrolling than FlatList.
+             estimatedItemSize is set to 72 based on component measurements. */
+          <FlashList
             data={filtered}
             keyExtractor={keyExtractor}
             renderItem={renderPriceItem}
             contentContainerStyle={styles.listPad}
+            estimatedItemSize={72}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <View style={styles.empty}>
