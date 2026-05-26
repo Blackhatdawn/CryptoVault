@@ -16,15 +16,15 @@ interface PriceCardProps {
   price: CryptoPrice;
 }
 
-export function PriceCard({ price }: PriceCardProps) {
+export const PriceCard = React.memo(({ price }: PriceCardProps) => {
   const router = useRouter();
   const change = parseFloat(price.changePercent24Hr || '0');
   const isPositive = change >= 0;
-  const priceNum   = parseFloat(price.priceUsd);
+  const priceNum = parseFloat(price.priceUsd);
 
   const gradient = CryptoGradients[price.symbol] || (isPositive
     ? [Colors.successDark, Colors.success]
-    : [Colors.errorDark,   Colors.error]);
+    : [Colors.errorDark, Colors.error]);
 
   const handlePress = () => {
     router.push({
@@ -82,7 +82,9 @@ export function PriceCard({ price }: PriceCardProps) {
       </View>
     </Pressable>
   );
-}
+});
+
+PriceCard.displayName = 'PriceCard';
 
 const styles = StyleSheet.create({
   wrapper: { marginBottom: 1 },
