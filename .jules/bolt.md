@@ -1,0 +1,3 @@
+## 2026-05-27 - Optimize Price List Rendering
+**Learning:** Frequent WebSocket updates (every 100ms) in the `useLivePrices` hook trigger full re-renders of lists. Wrapping `PriceCard` in `React.memo` and using `useMemo` for derived price arrays (`topPrices`, `stripCoins`) significantly reduces the O(N) re-render cascade to O(1) for unchanged items. Additionally, replacing `FlatList` with `@shopify/flash-list` provides a smoother 60FPS experience for long market lists in React Native.
+**Action:** Always memoize list items that consume high-frequency data streams. Use FlashList for lists with more than 20 dynamic items.
