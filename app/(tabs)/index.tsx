@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, RefreshControl,
   Pressable, useWindowDimensions,
@@ -13,6 +13,7 @@ import { useWallet } from '@/hooks/useWallet';
 import { useLivePrices } from '@/hooks/useLivePrices';
 import { PriceCard } from '@/components/PriceCard';
 import { SkeletonLoader } from '@/components/SkeletonLoader';
+import type { CryptoPrice } from '@/types';
 import { Colors, Typography, Spacing, BorderRadius, Shadows, CryptoGradients } from '@/constants/theme';
 
 const QUICK_ACTIONS = [
@@ -40,18 +41,23 @@ export default function WalletScreen() {
     setRefreshing(false);
   }, [refreshWallet]);
 
-  const topPrices = Array.isArray(prices) ? prices.slice(0, 5) : [];
+  // Bolt: Memoize derived arrays to prevent unnecessary re-renders on WebSocket ticks
+  const topPrices = useMemo(() =>
+    Array.isArray(prices) ? prices.slice(0, 5) : []
+  , [prices]);
 
-  const stripCoins = ['BTC', 'ETH', 'SOL'].map(sym => {
-    const p = Array.isArray(prices) ? prices.find((x: any) => x.symbol === sym) : null;
-    const pct = p ? parseFloat(p.changePercent24Hr || '0') : null;
-    return {
-      label: sym,
-      pct: pct !== null ? `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%` : '---',
-      pos: pct !== null ? pct >= 0 : true,
-      color: CryptoGradients[sym as keyof typeof CryptoGradients] || [Colors.primary, Colors.primaryMid],
-    };
-  });
+  const stripCoins = useMemo(() =>
+    ['BTC', 'ETH', 'SOL'].map(sym => {
+      const p = Array.isArray(prices) ? prices.find((x: any) => x.symbol === sym) : null;
+      const pct = p ? parseFloat(p.changePercent24Hr || '0') : null;
+      return {
+        label: sym,
+        pct: pct !== null ? `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%` : '---',
+        pos: pct !== null ? pct >= 0 : true,
+        color: CryptoGradients[sym as keyof typeof CryptoGradients] || [Colors.primary, Colors.primaryMid],
+      };
+    })
+  , [prices]);
 
   const formatBalance = (val: number) =>
     balanceHidden ? '••••••' : `$${val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -200,7 +206,7 @@ export default function WalletScreen() {
                 <SkeletonLoader variant="price" count={4} />
               ) : (
                 <View style={styles.priceList}>
-                  {topPrices.map((crypto, i) => (
+                  {topPrices.map((crypto: CryptoPrice, i: number) => (
                     <Animated.View key={crypto.symbol} entering={FadeInDown.delay(380 + i * 60).springify()}>
                       <PriceCard price={crypto} />
                     </Animated.View>
