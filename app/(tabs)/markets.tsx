@@ -1,8 +1,9 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, FlatList, TextInput,
-  Pressable, type ListRenderItem,
+  View, Text, StyleSheet, TextInput,
+  Pressable,
 } from 'react-native';
+import { FlashList, type ListRenderItem } from '@shopify/flash-list';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -168,27 +169,34 @@ export default function MarketsScreen() {
             <SkeletonLoader variant="price" count={8} />
           </View>
         ) : (
-          <FlatList
-            data={filtered}
-            keyExtractor={keyExtractor}
-            renderItem={renderPriceItem}
-            contentContainerStyle={styles.listPad}
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={
-              <View style={styles.empty}>
-                <LinearGradient
-                  colors={[Colors.surfaceElevated, Colors.surface]}
-                  style={styles.emptyIconWrap}
-                >
-                  <MaterialIcons name="search-off" size={48} color={Colors.textMuted} />
-                </LinearGradient>
-                <Text style={styles.emptyTitle}>No Results</Text>
-                <Text style={styles.emptyText}>
-                  {query ? `Nothing matched "${query}"` : 'No coins available'}
-                </Text>
-              </View>
-            }
-          />
+          <View style={{ flex: 1 }}>
+            {/*
+              BOLT OPTIMIZATION: Replacing FlatList with FlashList for high-performance recycling.
+              Estimated Impact: Significant improvement in scroll FPS and memory usage for long crypto lists.
+            */}
+            <FlashList
+              data={filtered}
+              keyExtractor={keyExtractor}
+              renderItem={renderPriceItem}
+              contentContainerStyle={styles.listPad}
+              estimatedItemSize={71}
+              showsVerticalScrollIndicator={false}
+              ListEmptyComponent={
+                <View style={styles.empty}>
+                  <LinearGradient
+                    colors={[Colors.surfaceElevated, Colors.surface]}
+                    style={styles.emptyIconWrap}
+                  >
+                    <MaterialIcons name="search-off" size={48} color={Colors.textMuted} />
+                  </LinearGradient>
+                  <Text style={styles.emptyTitle}>No Results</Text>
+                  <Text style={styles.emptyText}>
+                    {query ? `Nothing matched "${query}"` : 'No coins available'}
+                  </Text>
+                </View>
+              }
+            />
+          </View>
         )}
       </SafeAreaView>
     </View>
