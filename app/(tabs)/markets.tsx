@@ -1,8 +1,9 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, FlatList, TextInput,
-  Pressable, type ListRenderItem,
+  View, Text, StyleSheet, TextInput,
+  Pressable,
 } from 'react-native';
+import { FlashList, type ListRenderItem } from '@shopify/flash-list';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -168,10 +169,11 @@ export default function MarketsScreen() {
             <SkeletonLoader variant="price" count={8} />
           </View>
         ) : (
-          <FlatList
+          <FlashList
             data={filtered}
             keyExtractor={keyExtractor}
             renderItem={renderPriceItem}
+            estimatedItemSize={70}
             contentContainerStyle={styles.listPad}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
