@@ -1,6 +1,8 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 import express, { Express, Request, Response, NextFunction } from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 import { createServer } from "http";
 import { Server as SocketIOServer } from "socket.io";
 import authRouter from "./routes/auth.js";
@@ -13,8 +15,6 @@ import alertsRouter from "./routes/alerts.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { fetchPrices, getCachedPrices } from "./services/priceService.js";
 import { checkPriceAlerts } from "./services/alertChecker.js";
-
-dotenv.config();
 
 // Validate required environment variables on startup
 const REQUIRED_ENV = [
