@@ -16,7 +16,18 @@ interface PriceCardProps {
   price: CryptoPrice;
 }
 
-export function PriceCard({ price }: PriceCardProps) {
+/**
+ * PriceCard: Displays a cryptocurrency's current price and 24h change.
+ *
+ * PERFORMANCE OPTIMIZATION:
+ * Wrapped in React.memo to prevent unnecessary re-renders when other items in the
+ * parent list (e.g., Markets or Wallet screens) are updated via WebSocket.
+ *
+ * IMPACT:
+ * Reduces re-render count for the list by O(N) on each price update, ensuring
+ * only modified coins trigger a component update.
+ */
+export const PriceCard = React.memo(({ price }: PriceCardProps) => {
   const router = useRouter();
   const change = parseFloat(price.changePercent24Hr || '0');
   const isPositive = change >= 0;
@@ -82,7 +93,9 @@ export function PriceCard({ price }: PriceCardProps) {
       </View>
     </Pressable>
   );
-}
+});
+
+PriceCard.displayName = 'PriceCard';
 
 const styles = StyleSheet.create({
   wrapper: { marginBottom: 1 },
