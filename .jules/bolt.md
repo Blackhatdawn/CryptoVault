@@ -1,0 +1,3 @@
+## 2026-06-26 - Frequent WebSocket Updates and Render Cascades
+**Learning:** In applications with frequent global state updates (like cryptocurrency price streams every 100ms), list items like `PriceCard` can trigger O(N) re-render cascades. Even if the data for a specific item hasn't changed, the parent component's re-render will force all children to re-render unless memoized.
+**Action:** Always wrap frequently updated list items in `React.memo` and ensure the parent component provides stable references (or use a primitive-only dependency check) to prevent unnecessary DOM/Native UI updates. Use `displayName` for better dev-tool visibility and lint compliance.
