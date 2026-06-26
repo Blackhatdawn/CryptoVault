@@ -16,7 +16,15 @@ interface PriceCardProps {
   price: CryptoPrice;
 }
 
-export function PriceCard({ price }: PriceCardProps) {
+/**
+ * PriceCard Component
+ *
+ * Performance optimization: Wrapped in React.memo to prevent O(N) re-render cascades
+ * when the parent component (MarketsScreen) updates via WebSocket price streams.
+ * Since price updates happen every 100ms (debounced), memoization ensures only
+ * items with actual data changes are re-rendered.
+ */
+export const PriceCard = React.memo(({ price }: PriceCardProps) => {
   const router = useRouter();
   const change = parseFloat(price.changePercent24Hr || '0');
   const isPositive = change >= 0;
@@ -82,7 +90,9 @@ export function PriceCard({ price }: PriceCardProps) {
       </View>
     </Pressable>
   );
-}
+});
+
+PriceCard.displayName = 'PriceCard';
 
 const styles = StyleSheet.create({
   wrapper: { marginBottom: 1 },
