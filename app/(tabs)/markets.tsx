@@ -34,9 +34,9 @@ export default function MarketsScreen() {
   const filtered = useMemo(() => {
     const q = query.toLowerCase();
     return prices
-      .filter(p => {
+      .filter((p, index: number) => {
         if (q && !p.name.toLowerCase().includes(q) && !p.symbol.toLowerCase().includes(q)) return false;
-        if (filter === 'top')     return prices.indexOf(p) < 10;  // top 10 by market cap
+        if (filter === 'top')     return index < 10;  // top 10 by market cap
         if (filter === 'gainers') return parseFloat(p.changePercent24Hr || '0') > 0;
         if (filter === 'losers')  return parseFloat(p.changePercent24Hr || '0') < 0;
         return true;
