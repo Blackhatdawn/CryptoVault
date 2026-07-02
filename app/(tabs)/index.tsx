@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, RefreshControl,
   Pressable, useWindowDimensions,
@@ -40,9 +40,9 @@ export default function WalletScreen() {
     setRefreshing(false);
   }, [refreshWallet]);
 
-  const topPrices = Array.isArray(prices) ? prices.slice(0, 5) : [];
+  const topPrices = useMemo(() => Array.isArray(prices) ? prices.slice(0, 5) : [], [prices]);
 
-  const stripCoins = ['BTC', 'ETH', 'SOL'].map(sym => {
+  const stripCoins = useMemo(() => ['BTC', 'ETH', 'SOL'].map(sym => {
     const p = Array.isArray(prices) ? prices.find((x: any) => x.symbol === sym) : null;
     const pct = p ? parseFloat(p.changePercent24Hr || '0') : null;
     return {
@@ -51,7 +51,7 @@ export default function WalletScreen() {
       pos: pct !== null ? pct >= 0 : true,
       color: CryptoGradients[sym as keyof typeof CryptoGradients] || [Colors.primary, Colors.primaryMid],
     };
-  });
+  }), [prices]);
 
   const formatBalance = (val: number) =>
     balanceHidden ? '••••••' : `$${val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -168,7 +168,7 @@ export default function WalletScreen() {
           {/* ─── Portfolio Summary Strip ──────────────────────────────── */}
           <Animated.View entering={FadeInDown.delay(250).springify()}>
             <View style={styles.stripRow}>
-              {stripCoins.map((c) => (
+            {stripCoins.map((c: any) => (
                 <View key={c.label} style={styles.stripCard}>
                   <LinearGradient colors={c.color as any} style={styles.stripDot} />
                   <Text style={styles.stripLabel}>{c.label}</Text>
@@ -200,7 +200,7 @@ export default function WalletScreen() {
                 <SkeletonLoader variant="price" count={4} />
               ) : (
                 <View style={styles.priceList}>
-                  {topPrices.map((crypto, i) => (
+                  {topPrices.map((crypto: any, i: number) => (
                     <Animated.View key={crypto.symbol} entering={FadeInDown.delay(380 + i * 60).springify()}>
                       <PriceCard price={crypto} />
                     </Animated.View>
