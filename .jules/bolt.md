@@ -1,0 +1,3 @@
+## 2026-07-07 - [High-Frequency Update Optimization]
+**Learning:** In applications with high-frequency state updates (like 100ms debounced WebSocket price updates), O(N) operations in the render loop (like `map`, `find`, or multiple `filter`/`reduce` passes) become significant bottlenecks. Memoizing shared list item components (e.g., `PriceCard`) with `React.memo` is critical to prevent O(N) re-render cascades.
+**Action:** Always identify high-frequency data streams and wrap downstream components in `React.memo`. Consolidate multiple array traversals into a single-pass `reduce` within `useMemo`.
