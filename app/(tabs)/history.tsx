@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   View,
   Text,
@@ -34,23 +34,33 @@ export default function HistoryScreen() {
     useTransactions();
   const [activeFilter, setActiveFilter] = useState("all");
 
-  const filtered = transactions
-    ? transactions.filter(
-        (t) =>
-          activeFilter === "all" ||
-          t.type === activeFilter ||
-          t.type.startsWith(activeFilter),
-      )
-    : [];
+  const filtered = useMemo(
+    () =>
+      transactions
+        ? transactions.filter(
+            (t) =>
+              activeFilter === "all" ||
+              t.type === activeFilter ||
+              t.type.startsWith(activeFilter),
+          )
+        : [],
+    [transactions, activeFilter],
+  );
 
-  const totalIn =
-    transactions
-      ?.filter((t) => t.type === "deposit")
-      .reduce((s, t) => s + t.amount, 0) || 0;
-  const totalOut =
-    transactions
-      ?.filter((t) => t.type !== "deposit")
-      .reduce((s, t) => s + t.amount, 0) || 0;
+  const { totalIn, totalOut } = useMemo(() => {
+    if (!transactions) return { totalIn: 0, totalOut: 0 };
+    return transactions.reduce(
+      (acc, t) => {
+        if (t.type === "deposit") {
+          acc.totalIn += t.amount;
+        } else {
+          acc.totalOut += t.amount;
+        }
+        return acc;
+      },
+      { totalIn: 0, totalOut: 0 },
+    );
+  }, [transactions]);
 
   return (
     <View style={styles.root}>
